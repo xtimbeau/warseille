@@ -8,7 +8,7 @@ library(glue)
 library(conflicted)
 library(data.table)
 library(r3035)
-library(qs)
+library(qs2)
 library(arrow)
 library(ofce)
 conflict_prefer_all("dplyr", quiet=TRUE)
@@ -16,16 +16,16 @@ source("mglobals.r")
 
 # bl <- load("baselayer.rda")
 
-c200 <- qread(c200_file) 
+c200 <- qs_read(c200_file) 
 
 # version 2017
 
-mobpro95 <- qs::qread(mobpro_file)
+mobpro95 <- qs2::qs_read(mobpro_file)
 
 communes <- mobpro95 |> filter(mobpro95) |>  distinct(COMMUNE) |> pull()
 dclts <- mobpro95 |> filter(mobpro95) |> distinct(DCLT) |> pull()
 ttes_com <- unique(c(dclts, communes))
-full_iris <- qread(iris_file)
+full_iris <- qs_read(iris_file)
 iris <- full_iris |> 
   filter(DEPCOM %in% ttes_com) |> 
   mutate(id = 1:n())
@@ -37,7 +37,7 @@ com_ze <- iris |>
   summarize(DEP = first(DEP)) |>
   rename(idcom=COM)
 
-empze <- qs::qread(emp_pred_file) |> 
+empze <- qs2::qs_read(emp_pred_file) |> 
   rename(emp = emp_pred,
          emp_resident = emp_pred_scot) |> 
   mutate(geometry = r3035::sidINS2square(idINS)) |> 
@@ -51,12 +51,12 @@ irises[l_irises==0] <- nas
 
 l2 <- st_join(
   empze |> filter(l_irises>=2), 
-  iris |> select(id), largest=TRUE)
+  iris |> dplyr::select(id), largest=TRUE)
 
 irises[l_irises>=2] <- l2 |> pull(id)
 flat_irises <- purrr::list_c(irises)
 
-act_mobpro <- qs::qread(mobpro_file) |> 
+act_mobpro <- qs2::qs_read(mobpro_file) |> 
   filter(COMMUNE %in% ttes_com) |> 
   group_by(COMMUNE) |> 
   mutate(mobpro95 = replace_na(mobpro95, FALSE)) |> 
@@ -71,7 +71,7 @@ c200a <- open_dataset(amenites_file) |>
   st_join(y  = full_iris, join = st_intersects)
   
 c200a_orp <- c200a |> filter(is.na(CODE_IRIS)) |> 
-  select(idINS, starts_with("surf")) |> 
+  dplyr::select(idINS, starts_with("surf")) |> 
   st_join(full_iris, join = st_nearest_feature)
 
 c200a <- bind_rows(c200a |> filter(!is.na(CODE_IRIS)),
@@ -98,7 +98,7 @@ c200i <- c200 |>
     act_mobpro = ind / sum(ind, na.rm=TRUE) * act_mobpro.tot,
     fuite_mobpro = ind / sum(ind, na.rm=TRUE) * fuite_mobpro.tot) |> 
   ungroup() |> 
-  select(-c(act_mobpro.tot, fuite_mobpro.tot), -CODE_IRIS)
+  dplyr::select(-c(act_mobpro.tot, fuite_mobpro.tot), -CODE_IRIS)
 
 c200e <- empze |>
   transmute(
@@ -110,7 +110,7 @@ c200e <- empze |>
 
 c200ze <- c200i |>
   st_drop_geometry() |> 
-  full_join(c200e |> st_drop_geometry() |> select(idINS, emp, emp_resident, IRIS, com, dep),
+  full_join(c200e |> st_drop_geometry() |> dplyr::select(idINS, emp, emp_resident, IRIS, com, dep),
                     by = "idINS", suffix = c("",".e")) |> 
   full_join(c200a, by = "idINS", suffix = c("", ".a")) |> 
   mutate(
@@ -119,7 +119,7 @@ c200ze <- c200i |>
     IRIS = if_else(is.na(IRIS), if_else(is.na(IRIS.e), IRIS.a, IRIS.e), IRIS),
     across(c(emp, emp_resident, ind, men, adultes, ind_18_64, ind_snv, act_mobpro, elementaire, college, lycee),~replace_na(.x, 0)),
     amenite = replace_na(amenite, "") ) |>
-  select(-ends_with(".e"), -ends_with(".a")) |> 
+  dplyr::select(-ends_with(".e"), -ends_with(".a")) |> 
   mutate(geometry = r3035::sidINS2square(idINS)) |> 
   st_as_sf(crs=3035) 
 
@@ -134,11 +134,12 @@ c200ze <- c200ze |>
 # 
 # com21 <- sf::st_read(com2021_shp) |> 
 #   sf::st_transform(3035)
-archive::archive_extract(
+curl::curl_download(
   "https://www.insee.fr/fr/statistiques/fichier/5395838/base-ccx-emploi-pop-active-2018.zip",
-  "/tmp")
+  destfile = "/tmp/emploi.zip")
+unzip("/tmp/emploi.zip", exdir = "/tmp")
 popact <- readxl::read_xlsx(
-  "/tmp/base-cc-emploi-pop-active-2018.xlsx" |> glue(),
+  "/tmp/base-cc-emploi-pop-active-2018.xlsx",
   sheet = "COM_2018", skip=5) |> 
   transmute(com21=CODGEO,
             tact1564 = P18_ACT1564/P18_POP1564,
@@ -148,5 +149,5 @@ c200ze <- c200ze |>
   mutate(COM = ifelse(str_detect(com, "^132"), "13055", com)) |> 
   left_join(popact, by=join_by(COM == com21))
 
-qs::qsave(c200ze, file=c200ze_file)
+qs2::qs_save(c200ze, file=c200ze_file)
 ofce::bd_write(c200ze)

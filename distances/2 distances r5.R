@@ -1,4 +1,4 @@
-setwd("~/marseille")
+setwd("~/warseille")
 # init ---------------
 library(tidyverse)
 library(tidytransit)
@@ -9,20 +9,19 @@ library(r3035)
 library(glue)
 library(conflicted)
 library(arrow)
+## globals --------------------
+source("mglobals.r")
 
 progressr::handlers(global = TRUE)
 progressr::handlers("cli")
 
-conflict_prefer_all( "dplyr", quiet=TRUE)
+conflicts_prefer(dplyr::filter())
+conflicts_prefer(dplyr::select())
 conflict_prefer('wday', 'lubridate', quiet=TRUE)
 arrow::set_cpu_count(16)
-## globals --------------------
-source("mglobals.r")
-
-# ds <- open_dataset("DVFdata", partitioning = c("Communes"))
 
 # mobpro
-mobpro <- qs::qread(mobpro_file) |> 
+mobpro <- qs2::qs_read(mobpro_file) |> 
   filter(mobpro95) |> 
   group_by(COMMUNE, DCLT, TRANS) |> 
   summarise(emp = sum(NB_in, na.rm=TRUE), .groups = "drop") |> 
@@ -31,19 +30,20 @@ mobpro <- qs::qread(mobpro_file) |>
 COMMUNEs <- mobpro |> distinct(COMMUNE) |> pull()
 DCLTs <- mobpro |> distinct(DCLT) |> pull()
 
-idINSes <- qs::qread(c200ze_file) |> 
+idINSes <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |> 
-  select(com=com, idINS, scot, emp_resident, ind, amenite, ze) |> 
+  dplyr::select(com=com, idINS, scot, emp_resident, ind, amenite, ze) |> 
   mutate(
     from = ze & (ind>0) ,
     to = (emp_resident>0) | (amenite != "" & ze) | (ind>0 & ze)) |> 
   filter((from ) | (to ))
 
 origines <- idINSes |> 
+  # filter(str_detect(com, "^13201")) |> 
   filter(from) |> 
   mutate(lon = r3035::idINS2lonlat(idINS)$lon,
          lat = r3035::idINS2lonlat(idINS)$lat) |> 
-  select(lon, lat, idINS, ind) |> 
+  dplyr::select(lon, lat, idINS, ind) |> 
   st_as_sf(coords = c("lon", "lat"), crs = 4326)
 
 destinations <- idINSes |> 
@@ -51,27 +51,36 @@ destinations <- idINSes |>
   filter(to) |> 
   mutate(lon = r3035::idINS2lonlat(idINS)$lon,
          lat = r3035::idINS2lonlat(idINS)$lat) |> 
-  select(lon, lat, idINS, emp_resident) |> 
+  dplyr::select(lon, lat, idINS, emp_resident) |> 
   st_as_sf(coords = c("lon", "lat"), crs = 4326)
-
-message(str_c("Nombre de carreaux sur la zone",
-              "résidents = {nrow(origines)}",
-              "opportunités emploi = {nrow(destinations)}",
-              sep = "\n") |> glue())
-
-# Choix du jour du transit
-jour_du_transit <- plage('~/files/localr5/') |> choisir_jour_transit()
-message(
-  "jour retenu: \n{lubridate::wday(jour_du_transit, label = TRUE, abbr = FALSE)} {jour_du_transit}" |> glue())
 
 # ---- CALCUL DE L'ACCESSIBILITE ----
 ## transit --------------
 future::plan("multisession", workers=4)
 
+# Recodage des route_id en entiers uniques (non exporté par le package)
+unlink("~/accessibility/data/localr5_lines/")
+
+route_map <- accessibility:::gtfs_recode_routes(
+  src = "~/files/localr5/",
+  dest = "~/accessibility/data/localr5_lines/",
+  overwrite = TRUE)
+
+message(str_c("Nombre de carreaux sur la zone",
+              "résidents = {nrow(origines)}",
+              "opportunités&emploi = {nrow(destinations)}",
+              sep = "\n") |> glue())
+
+# Choix du jour du transit
+jour_du_transit <- plage('~/accessibility/data/localr5_lines/') |> choisir_jour_transit()
+message(
+  "jour retenu: \n{lubridate::wday(jour_du_transit, label = TRUE, abbr = FALSE)} {jour_du_transit}" |> 
+    glue())
+
 r5_transit <- routing_setup_r5(
-  path = '~/files/localr5/', 
+  path = '~/accessibility/data/localr5_lines/', 
   date=jour_du_transit,
-  n_threads = 8,
+  n_threads = 4,
   extended = TRUE)
 
 iso_transit_dt <- iso_accessibilite(quoi = destinations, 
@@ -83,14 +92,15 @@ iso_transit_dt <- iso_accessibilite(quoi = destinations,
                                     dir = "transit", 
                                     routing = r5_transit,
                                     ttm_out = TRUE,
-                                    future=TRUE)
+                                    future=TRUE,
+                                    schedule = 4L)
 
 transit <- ttm_idINS(iso_transit_dt) |>
   mutate(fromidINS = r3035::contract_idINS(fromidINS), 
          toidINS = r3035::contract_idINS(toidINS)) |> 
-  left_join(idINSes |> select(fromidINS = idINS, COMMUNE = com), by = "fromidINS") |> 
-  left_join(idINSes |> select(toidINS = idINS, DCLT = com), by = "toidINS") |> 
-  select(fromidINS, toidINS, travel_time, access_time, egress_time, n_rides, COMMUNE, DCLT)
+  left_join(idINSes |> dplyr::select(fromidINS = idINS, COMMUNE = com), by = "fromidINS") |> 
+  left_join(idINSes |> dplyr::select(toidINS = idINS, DCLT = com), by = "toidINS") |> 
+  dplyr::select(fromidINS, toidINS, travel_time, access_time, egress_time, n_rides, lines, COMMUNE, DCLT)
 rm(iso_transit_dt)
 gc()
 unlink("{mdir}/distances/src/transit" |> glue(), recursive=TRUE, force=TRUE)
@@ -108,7 +118,7 @@ walk(coms, ~{
 future::plan("multisession", workers=4)
 
 r5_transit5 <- routing_setup_r5(
-  path = '~/files/localr5/', 
+  path = '~/accessibility/data/localr5_lines/', 
   date=jour_du_transit,
   percentiles = .05,
   time_window = 60L,
@@ -122,8 +132,8 @@ iso_transit_dt <- iso_accessibilite(quoi = destinations,
                                     tmax = 120, 
                                     chunk = 1e+5,
                                     pdt = 1,
-                                    dir = "transit5", 
-                                    routing = r5_transit5,
+                                    dir = "transit95", 
+                                    routing = r5_transit95,
                                     ttm_out = TRUE,
                                     future=TRUE)
 

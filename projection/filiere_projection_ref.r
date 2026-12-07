@@ -29,10 +29,10 @@ MOD_choix_modaux_tc <- readRDS("mod/MOD_choix_modaux_tc.rda")
 MOD_choix_modaux_notc <- readRDS("mod/MOD_choix_modaux_notc.rda")
 
 ## Les données sociodemo
-c200ze <- qs::qread(c200ze_file)
-iris4mod <- qs::qread("/scratch/distances/xt/iris4mod.qs")
+c200ze <- qs2::qs_read(c200ze_file)
+iris4mod <- qs2::qs_read("/scratch/distances/xt/iris4mod.qs2")
 
-commune <- qs::qread(commune_file) |> 
+commune <- qs2::qs_read(commune_file) |> 
   mutate(across(-geometry, .fns = factor),
          codgeo = insee) |> 
   st_drop_geometry()

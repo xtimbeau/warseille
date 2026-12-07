@@ -16,7 +16,7 @@ version <- bd_read("version")
 pol <- raster::raster("/tmp/sudair.tiff") |> 
   st_as_stars() 
 
-c200ze <- qs::qread(c200ze_file) |> filter(scot)
+c200ze <- qs2::qs_read(c200ze_file) |> filter(scot)
 
 r200 <- st_as_stars(st_bbox(c200ze), dx=200, dy=200)
 bb <- st_bbox(c200ze)

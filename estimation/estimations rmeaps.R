@@ -1,5 +1,5 @@
 
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -21,10 +21,10 @@ conflict_prefer("first", "dplyr", quiet=TRUE)
 # ---- Definition des zones ----
 source("mglobals.r")
 
-tranked <- qs::qread(trg_file)
-# dranked <- qs::qread(drg_file)
-# tmvranked <- qs::qread(trgmv_file)
-trgc <- qs::qread(trgc_file)
+tranked <- qs2::qs_read(trg_file)
+# dranked <- qs2::qs_read(drg_file)
+# tmvranked <- qs2::qs_read(trgmv_file)
+trgc <- qs2::qs_read(trgc_file)
 wdist <- trgc@triplet |> select(group_from=fromidINS, group_to = toidINS, w = d)
 
 tic();meaps <- multishuf_oc_grouped(
@@ -69,4 +69,4 @@ res_ai_uw <- meaps_optim(tranked, attraction="marche", c(5, 50),
                       version = "all_in", klway = "lk", discret = seq(3,15, by=.25),
                       weights = wdist, lower = c(0, 1), upper = c(100, 150), future = TRUE)
 
-qs::qsave(list(res, res_ai, res_c, res_ai_c), "AMP_estimation.qs")
+qs2::qs_save(list(res, res_ai, res_c, res_ai_c), "AMP_estimation.qs2")

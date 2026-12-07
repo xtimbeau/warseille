@@ -15,7 +15,7 @@ conflict_prefer( "r2dt", "r3035")
 conflict_prefer( "idINS2square", "r3035")
 conflict_prefer("filter", "dplyr")
 conflict_prefer("select", "dplyr")
-c200ze <- qs::qread(c200ze_file)
+c200ze <- qs2::qs_read(c200ze_file)
 setDT(c200ze)
 times <- seq(1, 120, 1)
 times <- set_names(times, str_c("t", times))
@@ -69,8 +69,8 @@ access <- access |>
   st_as_sf(crs=3035)
 
 # write_csv(access |> st_drop_geometry(), file="output/access.csv")
-qs::qsave(access, "output/acces4modes.sqs")
-qs::qsave(decor_carte, "output/decor_carte.sqs")
+qs2::qs_save(access, "output/acces4modes.qs2")
+qs2::qs_save(decor_carte, "output/decor_carte.qs2")
 
 (access_4modes_walk <- ggplot()+
     decor_carte +

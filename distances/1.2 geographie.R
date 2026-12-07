@@ -39,7 +39,7 @@ if(download|!file.exists(iris_file)) {
     refiris22, as_tibble(iris22sf) |> select(CODE_IRIS, geometry), by = "CODE_IRIS") |> 
     st_as_sf() |> st_transform(3035)
   
-  qs::qsave(iris22, iris_file)
+  qs2::qs_save(iris22, iris_file)
   bd_write(iris22)
 
   }
@@ -61,7 +61,7 @@ if(!file.exists(c200_file)|download) {
     mutate(idINS = str_replace(Idcar_200m, "CRS3035RES200m", "r200")) |> 
     st_transform(3035)
   
-  iris22 <- qs::qread(iris_file) |>
+  iris22 <- qs2::qs_read(iris_file) |>
     filter(!st_is_empty(geometry)) |> 
     st_make_valid() |> 
     mutate(id = 1:n())
@@ -100,7 +100,7 @@ if(!file.exists(c200_file)|download) {
       ind_snv = Ind_snv
     )
   
-  qs::qsave(c200, c200_file)
+  qs2::qs_save(c200, c200_file)
 }
 # GEOGRAPHIES DES COMMUNES --------------------
 
@@ -110,16 +110,16 @@ if(!file.exists(com2021_file)|!file.exists(com2017_file)|download) {
     destfile = "/tmp/communes_2017.zip")
   unzip("/tmp/communes_2017.zip", exdir = "/tmp")
   com2017 <- read_sf("/tmp/communes-20170112.shp")
-  qs::qsave(com2017, com2017_file)
+  qs2::qs_save(com2017, com2017_file)
   curl::curl_download(
     "http://osm13.openstreetmap.fr/~cquest/openfla/export/communes-20210101-shp.zip",
     destfile = "/tmp/communes_2021.zip")
   unzip("/tmp/communes_2021.zip", exdir = "/tmp")
   com2021 <- read_sf("/tmp/communes-20210101.shp")
-  qs::qsave(com2021, com2021_file)
+  qs2::qs_save(com2021, com2021_file)
 }
 
-com2021 <- qs::qread(com2021_file)
+com2021 <- qs2::qs_read(com2021_file)
 
 # DEFINITION DES ZONES ---------------------------------------------------------
 # on récupère les epci de 2017 pour ne pas perdre Péré
@@ -211,10 +211,10 @@ if(!file.exists(communes_ar_file)|download) {
   
   communes <- communes |> 
     left_join(grille |> select(CODGEO, DENS7, LIBDENS7), join_by(COMMUNE == CODGEO))
-  qs::qsave(communes, communes_ref_file)
+  qs2::qs_save(communes, communes_ref_file)
 }
 
-communes <- qs::qread(communes_ref_file) |> 
+communes <- qs2::qs_read(communes_ref_file) |> 
   filter(ar)
 
 com2021epci <- communes |> 
@@ -246,7 +246,7 @@ communes_ze <- communes |>
   st_filter(zone_emploi) |> 
   mutate(pze = map_lgl(st_intersects(geometry, petite_zone_emploi), ~length(.x)==1))
 
-qs::qsave(communes_ze, communes_file)
+qs2::qs_save(communes_ze, communes_file)
 
 communes_pze <- communes_ze |> filter(pze) |> pull(INSEE_COM)
 communes_ze <- communes_ze |> pull(INSEE_COM)
@@ -257,12 +257,12 @@ communes <- communes |>
     ze = INSEE_COM %in% communes_ze,
     scot = SIREN_EPCI %in% epci.metropole)
 
-qs::qsave(communes, communes_ar_file)
+qs2::qs_save(communes, communes_ar_file)
 bd_write(communes)
 
-iris <- qs::qread(iris_file)
+iris <- qs2::qs_read(iris_file)
 irises <- st_join(zone_emploi, iris) |> pull(CODE_IRIS)
-# c200i <- qs::qread(c200_file) |> 
+# c200i <- qs2::qs_read(c200_file) |> 
 #   filter(CODE_IRIS%in%irises)
 
 # # GTFS --------------------

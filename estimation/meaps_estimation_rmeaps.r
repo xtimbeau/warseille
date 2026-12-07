@@ -11,7 +11,7 @@ library(r3035)
 library(tidyverse)
 library(ofce)
 library(progressr)
-library(qs)
+library(qs2)
 library(rmeaps)
 library(furrr)
 handlers(global=TRUE)
@@ -73,7 +73,7 @@ if(FALSE) {
       mutate(type = "nas", 
              shuf = .x)
   }, .progress = TRUE)
-  qs::qsave(prof_ref, file="output/prof_ref.qs")
+  qs2::qs_save(prof_ref, file="output/prof_ref.qs2")
   cross <- expand_grid(lbst = c(64,256, 1024),
                        nbst = 1:(5*nb_tirages))
   bootstrap <- future_pmap_dfr(
@@ -91,7 +91,7 @@ if(FALSE) {
     left_join(prof_ref |> distinct(COMMUNE, DCLT, mobpro), by=c("COMMUNE", "DCLT")) |>
     group_by(shuf, lbst) |>
     summarize(r2kl2 = r2kl2(flux, mobpro)$r2kl)
-  qs::qsave(stats, "output/bootstrap r2kl.qs")
+  qs2::qs_save(stats, "output/bootstrap r2kl.qs2")
   ggplot(stats)+
     geom_density(
       aes(x=r2kl2, y = after_stat(density),
@@ -138,7 +138,7 @@ if(FALSE) {
       mutate(type = "nas", 
              ff = .x)
   }, .progress = TRUE)
-  qs::qsave(fuite_ref, file="output/fuite_ref.qs")
+  qs2::qs_save(fuite_ref, file="output/fuite_ref.qs2")
   stats <- fuite_ref |> group_by(type, ff) |> comparer_meaps_bygrp() |> 
     pivot_longer(cols = -c(type, ff), names_to = "stat")
   ggplot(stats)+geom_point(aes(x=ff, y=value))+facet_wrap(vars(stat), scales = "free")
@@ -172,7 +172,7 @@ if(FALSE) {
              shuf = .x)
   }, .progress = TRUE)
   
-  qs::qsave(prof_ref, file="output/prof_ref_emiette.qs")
+  qs2::qs_save(prof_ref, file="output/prof_ref_emiette.qs2")
   
   cross <- expand_grid(lbst = c(64,256, 512, 1024),
                        nbst = 1:nshuf)
@@ -191,8 +191,8 @@ if(FALSE) {
     left_join(prof_ref |> distinct(COMMUNE, DCLT, mobpro), by=c("COMMUNE", "DCLT")) |>
     group_by(shuf, lbst) |>
     summarize(r2kl2 = r2kl2(flux, mobpro)$r2kl)
-  qs::qsave(stats_e, "output/bootstrap r2kl emietté.qs")
-  stats <- qs::qread("output/bootstrap r2kl.qs")
+  qs2::qs_save(stats_e, "output/bootstrap r2kl emietté.qs2")
+  stats <- qs2::qs_read("output/bootstrap r2kl.qs2")
   ggplot()+
     geom_density(
       data=stats,
@@ -219,7 +219,7 @@ MOD_ref_na <- do.call(
 arrow::write_parquet(as_tibble(modds, rownames = "from"),
                      "/scratch/estimations_meaps/référence.parquet")
 mob_ref_na <- communaliser1(list(emps = MOD_ref_na))
-qs::qsave(mob_ref_na, "output/mob_ref_na.qs")
+qs2::qs_save(mob_ref_na, "output/mob_ref_na.qs2")
 mob_ref_na |> comparer_meaps_bygrp()
 # mob_0 ----------------
 mob_0 <- mob_ref_na |> 
@@ -288,14 +288,14 @@ list_param_na$nthreads <- 4
 #       dist, odds, 
 #       ~diag_meaps4(c(.y, .x), quiet=TRUE),
 #       .progress=TRUE))
-# qs::qsave(force_grid,"output/force_grid_256.qs")
+# qs2::qs_save(force_grid,"output/force_grid_256.qs2")
 # ggplot(force_grid |> unnest(sol))+
 #   geom_contour_filled(aes(x=dist, y=odds, z = sol ),
 #                       breaks = c(0.88, 0.89, 0.9, 0.91, 0.92, 0.93, 0.94, 0.9405, 0.941 )) +
 #   theme_ofce() +
 #   scale_fill_brewer(palette="PuBuGn", direction=1)
 # force_grid |> unnest(sol) |> arrange(desc(sol))
-# ggplot(qread("output/force_grid_128.qs") |> unnest(sol))+
+# ggplot(qs_read("output/force_grid_128.qs2") |> unnest(sol))+
 #   geom_contour_filled(aes(x=dist, y=odds, z = sol ))+
 #   scale_fill_brewer(palette="Spectral", direction=1)
 
@@ -312,8 +312,8 @@ force_brute <- force_brute |>
          r2kl = map_dbl(sol, "objective")) |> 
   select(-sol)
 
-qs::qsave(force_brute, "output/force_brute_256.qs")
-force_brute <- qs::qread("output/force_brute_256.qs")
+qs2::qs_save(force_brute, "output/force_brute_256.qs2")
+force_brute <- qs2::qs_read("output/force_brute_256.qs2")
 best_fb <- force_brute |> filter(r2kl ==max(r2kl))
 
 odds_i <- matrix(1, ncol = K, nrow = N,
@@ -336,4 +336,4 @@ communal <- list(
   stats = communal |> comparer_meaps_bygrp(), 
   itors=NULL, 
   par = list(par = c(best_fb$dist, best_fb$odd)))
-qs::qsave(communal, file = "output/alg8.qs")
+qs2::qs_save(communal, file = "output/alg8.qs2")

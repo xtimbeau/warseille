@@ -1,5 +1,5 @@
 setwd("~/marseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -20,7 +20,7 @@ conflict_prefer("first", "dplyr", quiet=TRUE)
 # ---- Definition des zones ----
 load("baselayer.rda")
 
-trg <- qs::qread("/space_mounts/data/marseille/meaps/trg.qs")
+trg <- qs2::qs_read("/space_mounts/data/marseille/meaps/trg.qs2")
 
 msoc642 <- meaps_optim(trg, attraction = "marche",
                       meaps_fun = "multishuf",
@@ -29,13 +29,13 @@ msoc642 <- meaps_optim(trg, attraction = "marche",
 msoc64 <- meaps_optim(trg, attraction = "marche_liss",
                    meaps_fun = "multishuf",
                    parametres = c(10, 10), upper= c(20, 100))
-qs::qsave(msoc64, "/space_mounts/data/marseille/meaps/est_msoc64.qs")
+qs2::qs_save(msoc64, "/space_mounts/data/marseille/meaps/est_msoc64.qs2")
 gc()
 
 ai <- meaps_optim(trg, attraction = "marche",
                       meaps_fun = "all_in",
                       parametres = c(10, 20), lower = c(5, 0), upper= c(12, 100))
-qs::qsave(ai, "/space_mounts/data/marseille/meaps/est_ai.qs")
+qs2::qs_save(ai, "/space_mounts/data/marseille/meaps/est_ai.qs2")
 gc()
 
 bench::mark(meaps <- all_in_grouped(
@@ -46,7 +46,7 @@ arrow::write_parquet(meaps, "/space_mounts/data/marseille/meaps/meaps_est_msoc64
 
 meaps <- all_in(
   time_ranked_group, attraction = "marche_liss", 
-  parametres = qs::qread("/space_mounts/data/marseille/meaps/est_ai.qs")$par)
+  parametres = qs2::qs_read("/space_mounts/data/marseille/meaps/est_ai.qs2")$par)
 
 arrow::write_parquet(meaps, "/space_mounts/data/marseille/meaps/meaps_est_ai.parquet")
 

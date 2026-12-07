@@ -3,7 +3,7 @@ library(readxl)
 library(sp)
 library(data.table)
 library(sf)
-library(qs)
+library(qs2)
 library(archive) 
 # install.packages("remotes")
 # remotes::install_github("OFCE/r3035")
@@ -81,7 +81,7 @@ if (geographie){
   # epci3 <- interco |> 
   #   dplyr::filter(str_detect(LIBEPCI, "Aunis|Rochelle")) |> 
   #   pull(EPCI) 
-  # iris <- qs::qread("{DVFdata}/iris18.qs" |> glue())
+  # iris <- qs2::qs_read("{DVFdata}/iris18.qs2" |> glue())
   # iris <- iris18  |> 
   #   rename(COM = DEPCOM, IRIS = CODE_IRIS) 
   # scot_tot <- iris |>
@@ -126,7 +126,7 @@ tmap
 
 # On reprend c200_file; celui-ci contient déjà tous les individus
 
-# c200 <- qread(file = c200_file)
+# c200 <- qs_read(file = c200_file)
 c200$etud <- c200$collegienslyceens + c200$ecoliers_mat + c200$ecoliers_prim
 c200 <- c200 |> dplyr::filter(com %in% com_ze$insee)
 
@@ -195,4 +195,4 @@ c200_edu <- c200_edu |> select(-ind, -men, -enfants, -adultes, -ind_18_64)
 c200_edu <- c200_edu |> mutate(ecoliers = ecoliers_mat+ecoliers_prim, ecoliers_com = ecoliers_mat_com+ecoliers_prim_com)
 
 save(com_ze, com_ze21, com17, com21, zone_emploi, communes.scot_tot, etab33km, file = "geographie.rda")
-qsave(c200_edu, c200edu_init_file)
+qs_save(c200_edu, c200edu_init_file)

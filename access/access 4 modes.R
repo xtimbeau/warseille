@@ -14,7 +14,7 @@ conflict_prefer( "r2dt", "r3035")
 conflict_prefer( "idINS2square", "r3035")
 conflict_prefer_all("dplyr", quiet = TRUE)
 
-c200ze <- qs::qread(c200ze_file)
+c200ze <- qs2::qs_read(c200ze_file)
 times <- seq(1, 120, 1)
 times <- set_names(times, str_c("t", times))
 seuils <- c(10000, 20000, 50000, 100000, 200000, 300000, 4000000, 500000)

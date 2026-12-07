@@ -23,7 +23,7 @@ source("mglobals.r")
 
 modes <- set_names(c("walk_tblr", 'bike_tblr', 'car_dgr'))
 
-communes <- qs::qread(communes_ref_file) |> 
+communes <- qs2::qs_read(communes_ref_file) |> 
   filter(ar)|> 
   st_drop_geometry() |> 
   filter(SIREN_EPCI %in% epci.metropole) |> 

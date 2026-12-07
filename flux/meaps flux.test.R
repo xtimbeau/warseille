@@ -1,5 +1,5 @@
 setwd("~/marseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -22,7 +22,7 @@ conflict_prefer("first", "dplyr", quiet=TRUE)
 
 # ---- Definition des zones ----
 load("baselayer.rda")
-time_ranked_group <- qs::qread("/space_mounts/data/marseille/meaps/trg.qs")
+time_ranked_group <- qs2::qs_read("/space_mounts/data/marseille/meaps/trg.qs2")
 
 bench::mark(flux0 <- multishuf_oc(time_ranked_group))
 bench::mark(flux1 <- multishuf_oc_grouped(time_ranked_group, attraction = "marche_liss",

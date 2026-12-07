@@ -111,7 +111,7 @@ future_map(...) # for returning results
 - Numbered prefixes indicate execution order (e.g., `1 zones.R`, `2 distances r5.R`)
 - `f.*.r` files contain function definitions
 - `MOD_*.rda` files contain pre-estimated statistical models
-- `.qs` files use the qs package for fast R object serialization
+- `.qs2` files use the qs2 package (`qs2::qs_save()` / `qs2::qs_read()`) for fast R object serialization; legacy `.qs` files must be converted with `convert_qs_to_qs2.R`
 - `.parquet` files for tabular data, especially large datasets
 
 ## Important Notes

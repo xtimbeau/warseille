@@ -1,5 +1,5 @@
 setwd("~/marseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -27,7 +27,7 @@ load("baselayer.rda")
 
 cli::cli_alert_info("Flux")
 
-c200ze <- qs::qread(c200ze_file) |> arrange(com, idINS)
+c200ze <- qs2::qs_read(c200ze_file) |> arrange(com, idINS)
 com_geo21_scot <- c200ze |> filter(scot) |> distinct(com) |> pull(com) |> as.integer()
 com_geo21_ze <- c200ze |> filter(emp>0) |> distinct(com) |> pull(com) |> as.integer()
 
@@ -39,7 +39,7 @@ communes <- c200ze |> filter(scot) |> mutate(com = as.integer(com)) |> pull(com,
 communes <- communes[froms]
 dclts <- c200ze |> filter(emp_resident>0) |> mutate(com = as.integer(com)) |> pull(com, name = idINS) 
 dclts <- dclts[tos]
-mobpro <- qs::qread(mobpro_file) |> filter(mobpro95) |> group_by(COMMUNE, DCLT) |> summarize(mobpro = sum(NB))
+mobpro <- qs2::qs_read(mobpro_file) |> filter(mobpro95) |> group_by(COMMUNE, DCLT) |> summarize(mobpro = sum(NB))
 masses_AMP <- bd_read("AMP_masses")
 actifs <- masses_AMP$actifs[froms]
 emplois <- masses_AMP$emplois[tos]

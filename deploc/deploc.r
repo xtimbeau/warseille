@@ -1,6 +1,6 @@
 library(tidyverse)
 library(glue)
-library(qs)
+library(qs2)
 library(conflicted)
 conflict_prefer_all("dplyr", quiet=TRUE)
 

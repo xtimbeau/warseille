@@ -48,7 +48,7 @@ timestamp <- lubridate::stamp("15-01-20 10h08.05", orders = "dmy HMS", quiet = T
 logfile <- glue::glue("logs/projection.{timestamp}.log")
 logger::log_appender(logger::appender_file(logfile))
 
-mobpro <- qs::qread(mobpro_file)
+mobpro <- qs2::qs_read(mobpro_file)
 
 ## Les modèles de pratiques de mobilité :
 # (1) la fréquence journalière des boucles(cf. script Modele_Frequence_Boucles.r)
@@ -65,10 +65,10 @@ MOD_choix_modaux_tc <- readRDS("projection/MOD_choix_modaux_tc.rda")
 MOD_choix_modaux_notc <- readRDS("projection/MOD_choix_modaux_notc.rda")
 
 ## Les données sociodemo
-c200ze <- qs::qread(c200ze_file)
-iris4mod <- qs::qread("/space_mounts/data/marseille/iris4mod.qs") |> filter(ind>0)
+c200ze <- qs2::qs_read(c200ze_file)
+iris4mod <- qs2::qs_read("/space_mounts/data/marseille/iris4mod.qs2") |> filter(ind>0)
 
-# commune <- qs::qread(communes_file) |> 
+# commune <- qs2::qs_read(communes_file) |> 
 #   mutate(across(-geometry, .fns = factor),
 #          codgeo = insee) |> 
 #   st_drop_geometry()

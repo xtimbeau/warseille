@@ -19,7 +19,7 @@ copy_files(dist_dts, "/tmp/dist_dts")
 dist_dts <- "/tmp/dist_dts"
 cli::cli_alert_info("Time matrix")
 
-c200ze <- qs::qread(c200ze_file) |> arrange(com, idINS)
+c200ze <- qs2::qs_read(c200ze_file) |> arrange(com, idINS)
 com_geo21_scot <- c200ze |> 
   filter(scot) |>
   distinct(com) |>
@@ -34,7 +34,7 @@ dists <- open_dataset(dist_dts) |>
 froms <- dists |> distinct(fromidINS) |> pull() |> as.character() |> sort()
 tos <- dists |> distinct(toidINS) |> pull() |> as.character() |> sort()
 
-mobpro <- qs::qread(mobpro_file) |> 
+mobpro <- qs2::qs_read(mobpro_file) |> 
   distinct(COMMUNE, DCLT, mobpro95)
 
 # on fait ici le triplet de temps
@@ -89,5 +89,5 @@ future_walk(com_geo21_scot, \(.c) {
 # 
 # tr <- matrixStats::rowRanks(tt, ties.method = "random")
 # 
-# qs::qsave(tt, time_matrix)
-# qs::qsave(tr, rank_matrix)
+# qs2::qs_save(tt, time_matrix)
+# qs2::qs_save(tr, rank_matrix)

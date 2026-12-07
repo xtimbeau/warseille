@@ -31,7 +31,7 @@ files <- r5_output
 #                             col_select = c("fromidINS", "toidINS")))
 # })
 
-c200ze <- qs::qread(c200ze_file)
+c200ze <- qs2::qs_read(c200ze_file)
 # scot_tot.epci <- com2021epci |> pull(INSEE_COM)
 
 paires <- open_dataset(paires_mobpro_dataset)
@@ -64,10 +64,10 @@ setkey(euc, fromidINS, toidINS)
 #   as_tibble() |> 
 #   mutate(idINS=idINS3035(X,Y)) |> 
 #   st_as_sf(coords=c("X","Y"), crs=3035)
-# iris18 <- qs::qread('~/files/iris18.qs')
+# iris18 <- qs2::qs_read('~/files/iris18.qs2')
 # iris18 <- iris18 |> mutate(iris_area=st_area(geometry))
 # irises <- st_join(iristofrom, iris18 |> select(CODE_IRIS, iris_area), join=st_within)
-# c200ze <- qs::qread("{c200ze_file}" |> glue())
+# c200ze <- qs2::qs_read("{c200ze_file}" |> glue())
 # 
 # irises <- merge(irises, 
 #                 c200ze |> st_drop_geometry() |> select(ind, idINS),

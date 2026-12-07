@@ -1,6 +1,6 @@
 library(tidyverse)
 library(glue)
-library(qs)
+library(qs2)
 library(conflicted)
 
 conflict_prefer_all("dplyr", quiet=TRUE)
@@ -72,5 +72,5 @@ KVKM1ANV <- deploc |>
 stat_bouc <- stat_bouc |> 
   left_join(KVKM1ANV, by="IDENT_MEN")
 
-qs::qsave(boucles, "mod/data/boucles.qs")
-qs::qsave(stat_bouc, "mod/data/stat_bouc.qs")
+qs2::qs_save(boucles, "mod/data/boucles.qs2")
+qs2::qs_save(stat_bouc, "mod/data/stat_bouc.qs2")

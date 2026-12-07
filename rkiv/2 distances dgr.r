@@ -31,13 +31,13 @@ load("baselayer.rda")
 
 # OSM en format silicate ------------
 # c'est enregistré, donc on peut passer si c'est  déjà fait
-osm_file <- glue("{mdir}/osm.qs")
+osm_file <- glue("{mdir}/osm.qs2")
 if(!file.exists(osm_file)) {
-  zone <- qs::qread(communes_ar_file) |> 
+  zone <- qs2::qs_read(communes_ar_file) |> 
     filter(mobpro99) |> 
     summarize()
   osm <- download_osmsc(zone, elevation = TRUE, workers = 16)
-  qs::qsave(osm, osm_file)
+  qs2::qs_save(osm, osm_file)
   rm(osm)
   gc()
 }
@@ -69,7 +69,7 @@ dodgr_router <- routing_setup_dodgr(path = glue("{mdir}/dodgr/"),
 
 plan("multisession", workers = 4)
 
-mobpro <- qs::qread(mobpro_file) |> 
+mobpro <- qs2::qs_read(mobpro_file) |> 
   filter(mobpro95) |> 
   group_by(COMMUNE, DCLT, TRANS) |> 
   summarise(emp = sum(NB_in, na.rm=TRUE), .groups = "drop") |> 
@@ -78,7 +78,7 @@ mobpro <- qs::qread(mobpro_file) |>
 COMMUNEs <- mobpro |> distinct(COMMUNE) |> pull()
 DCLTs <- mobpro |> distinct(DCLT) |> pull()
 
-idINSes <- qs::qread(c200ze_file) |> 
+idINSes <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |> 
   select(com=com22, idINS, scot, emp_resident, ind) |> 
   mutate(from = scot & (ind>0) & com%in%COMMUNEs,

@@ -20,7 +20,7 @@ cli::cli_alert_info("Masses")
 data.table::setDTthreads(4)
 arrow::set_cpu_count(4)
 
-c200ze <- qs::qread(c200ze_file) |> arrange(com, idINS)
+c200ze <- qs2::qs_read(c200ze_file) |> arrange(com, idINS)
 com_geo21_scot <- c200ze |> filter(scot) |> distinct(com) |> pull(com) |> as.integer()
 com_geo21_ze <- c200ze |> filter(emp>0) |> distinct(com) |> pull(com) |> as.integer()
 
@@ -28,7 +28,7 @@ com_geo21_ze <- c200ze |> filter(emp>0) |> distinct(com) |> pull(com) |> as.inte
 # normalement, cela devrait être dans c200ze que l'on récupère les indices
 # mais les distances en comprennent moins
 # du coup on prend ce qu'on a sur les distance
-# tt <- qs::qread(time_matrix)
+# tt <- qs2::qs_read(time_matrix)
 # froms <- rownames(tt)
 # tos <- colnames(tt) 
 

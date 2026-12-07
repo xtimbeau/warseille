@@ -1,5 +1,5 @@
 setwd("~/marseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -23,7 +23,7 @@ conflict_prefer("first", "dplyr", quiet=TRUE)
 # ---- Definition des zones ----
 source("mglobals.r")
 
-c200ze <- qs::qread(c200ze_file) |> arrange(com, idINS)
+c200ze <- qs2::qs_read(c200ze_file) |> arrange(com, idINS)
 com_geo21_scot <- c200ze |> filter(scot) |> distinct(com) |> pull(com) |> as.integer()
 com_geo21_ze <- c200ze |> filter(emp>0) |> distinct(com) |> pull(com) |> as.integer()
 
@@ -49,7 +49,7 @@ fuites <- masses_AMP$fuites[froms]/actifs
 fuites[fuites==0] <- 0.0001
 actifs <- actifs*sum(emplois)/sum(actifs*(1-fuites))
 
-mobpro <- qs::qread(mobpro_file) |>
+mobpro <- qs2::qs_read(mobpro_file) |>
   filter(mobpro95) |>
   filter(COMMUNE %in% unique(communes), DCLT %in% unique(dclts)) |> 
   group_by(COMMUNE, DCLT) |>
@@ -74,4 +74,4 @@ time_ranked_group <- meapsdatagroup(
   group_to = dclts,
   cible = mobpro)
 
-qs::qsave(time_ranked_group, "/space_mounts/data/marseille/meaps/trg.qs")
+qs2::qs_save(time_ranked_group, "/space_mounts/data/marseille/meaps/trg.qs2")

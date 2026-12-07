@@ -1,4 +1,4 @@
-library(qs)
+library(qs2)
 library(sf)
 library(glue)
 library(vroom)
@@ -13,7 +13,7 @@ if(FALSE) {
   download.file("https://download.geofabrik.de/europe/france-latest.osm.pbf", destfile = "/tmp/france-latest.osm.pbf")
 }
 
-zone <- qs::qread(communes_mb99_file) |> 
+zone <- qs2::qs_read(communes_mb99_file) |> 
   summarize() |>
   st_buffer(5000)
 

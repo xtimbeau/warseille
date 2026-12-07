@@ -4,7 +4,7 @@ library(data.table)
 library(sf)
 library(tidyverse)
 
-c200 <- qs::qread(c200ze_file)
+c200 <- qs2::qs_read(c200ze_file)
 ze.communes <- c200 |> pull(com22) |> unique() # la géographie de mobpro 2018 est celle de 2021
 
 # ---- Fichier Mobilité professionnelle 2018 ----

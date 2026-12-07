@@ -1,4 +1,4 @@
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -23,7 +23,7 @@ conflict_prefer("first", "dplyr", quiet=TRUE)
 # ---- Definition des zones ----
 source("mglobals.r")
 
-c200ze <- qs::qread(c200ze_file) |> arrange(com, idINS)
+c200ze <- qs2::qs_read(c200ze_file) |> arrange(com, idINS)
 communes <- c200ze |> filter(scot) |> pull(com, name = idINS) 
 coms <- enframe(communes, name = "fromidINS", value = "COMMUNE") |> 
   mutate(fromidINS = as.integer(fromidINS)) |> 
@@ -91,7 +91,7 @@ dclts <- c200ze |> filter(emp_resident>0) |> pull(com, name = idINS)
 tos <- base::intersect(tos, names(dclts))
 dclts <- dclts[tos]
 
-mobpro <- qs::qread(mobpro_file) |>
+mobpro <- qs2::qs_read(mobpro_file) |>
   filter(mobpro95) |>
   filter(COMMUNE %in% unique(communes), DCLT %in% unique(dclts)) |> 
   group_by(COMMUNE, DCLT) |>
@@ -128,7 +128,7 @@ time_ranked_group <- meapsdatagroup(
   group_to = dclts,
   cible = mobpro)
 
-qs::qsave(time_ranked_group, trg_file)
+qs2::qs_save(time_ranked_group, trg_file)
 
 rm(time_ranked, time_ranked_group, triplet)
 gc()
@@ -142,7 +142,7 @@ gc()
 #   group_to = dclts,
 #   cible = mobpro)
 # 
-# qs::qsave(time_ranked_mv_group, trgmv_file)
+# qs2::qs_save(time_ranked_mv_group, trgmv_file)
 
 triplet <- both_d |> 
   filter(!is.na(d)) |> 
@@ -161,7 +161,7 @@ dist_ranked_group <- meapsdatagroup(
   group_to = dclts,
   cible = mobpro)
 
-qs::qsave(dist_ranked_group, drg_file)
+qs2::qs_save(dist_ranked_group, drg_file)
 rm(dist_ranked_group, dist_ranked, triplet)
 gc()
 
@@ -240,4 +240,4 @@ time_ranked_communal <-  meapsdatagroup(
   group_to = set_names(dcl),
   cible = mobpro)
 
-qs::qsave(time_ranked_communal, trgc_file)
+qs2::qs_save(time_ranked_communal, trgc_file)

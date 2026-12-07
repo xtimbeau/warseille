@@ -102,7 +102,7 @@ iris4mod.1 <- s_quartiles |>
 
 # suite aux misères du CASD on utilise le niveau de vie moyen du carreau 200
 
-c200ze <- qs::qread(c200ze_file)
+c200ze <- qs2::qs_read(c200ze_file)
 
 iris4mod <- c200ze |> 
   filter(scot, ind>0) |> 
@@ -126,7 +126,7 @@ iris4mod_to <- c200ze |>
   mutate(commune = str_sub(IRIS, 1, 5),
          dep = str_sub(IRIS, 1, 2))
 
-qs::qsave(iris4mod, "/space_mounts/data/marseille/iris4mod.qs")
+qs2::qs_save(iris4mod, "/space_mounts/data/marseille/iris4mod.qs2")
 # on vérifie
 library(tmap)
 

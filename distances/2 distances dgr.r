@@ -1,4 +1,4 @@
-setwd("~/marseille")
+setwd("~/warseille")
 # init ---------------
 library(tidyverse)
 library(accessibility)
@@ -19,19 +19,19 @@ source("mglobals.r")
 
 # OSM en format silicate ------------
 # c'est enregistré, donc on peut passer si c'est  déjà fait
-osm_file <- glue("{mdir}/osm.qs")
+osm_file <- glue("{mdir}/osm.qs2")
 if(!file.exists(osm_file)) {
-  zone <- qs::qread(communes_mb99_file) |> 
+  zone <- qs2::qs_read(communes_mb99_file) |> 
     summarize() |>
     st_buffer(5000)
   osm <- download_osmsc(zone, elevation = TRUE, workers = 16)
-  qs::qsave(osm, osm_file)
+  qs2::qs_save(osm, osm_file)
   rm(osm)
   gc()
 }
 
 # mobpro
-mobpro <- qs::qread(mobpro_file) |> 
+mobpro <- qs2::qs_read(mobpro_file) |> 
   filter(mobpro95) |> 
   group_by(COMMUNE, DCLT, TRANS) |> 
   summarise(emp = sum(NB_in, na.rm=TRUE), .groups = "drop") |> 
@@ -40,7 +40,7 @@ mobpro <- qs::qread(mobpro_file) |>
 COMMUNEs <- mobpro |> distinct(COMMUNE) |> pull()
 DCLTs <- mobpro |> distinct(DCLT) |> pull()
 
-idINSes <- qs::qread(c200ze_file) |> 
+idINSes <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |> 
   select(com=com, idINS, scot, emp_resident, ind, amenite, ze) |> 
   mutate(
@@ -60,8 +60,8 @@ car_router <- routing_setup_dodgr(path = glue("{mdir}/dodgr/"),
                                   n_threads = 16L,
                                   overwrite = TRUE,
                                   nofuture = TRUE)
-qs::qsave(car_router, "/space_mounts/data/marseille/distances/car_router.qs")
-car_router <- qs::qread("/space_mounts/data/marseille/distances/car_router.qs")
+qs2::qs_save(car_router, "/space_mounts/data/marseille/distances/car_router.qs2")
+car_router <- qs2::qs_read("/space_mounts/data/marseille/distances/car_router.qs2")
 path <- glue("{mdir}/distances/src/car_dgr2")
 unlink(path, recursive=TRUE)
 dgr_distances_by_com(idINSes, mobpro,
@@ -80,7 +80,7 @@ gc()
 car_dgr2 <- open_dataset(path) |> 
   to_duckdb()
 
-qs::qread(c200ze_file) |> 
+qs2::qs_read(c200ze_file) |> 
   mutate(dens = santoku::chop_quantiles(ind, 1:5/5),
          dens = as.numeric(dens)) |> 
   st_drop_geometry() |> 

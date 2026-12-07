@@ -11,7 +11,7 @@ library(r3035)
 library(tidyverse)
 library(ofce)
 library(progressr)
-library(qs)
+library(qs2)
 library(rmeaps)
 library(furrr)
 handlers(global=TRUE)
@@ -236,7 +236,7 @@ grav_furness <- list(
   itors=NULL,
   par = fkl
 )
-qsave(grav_furness, file = "output/grav_furness.qs")
+qs_save(grav_furness, file = "output/grav_furness.qs2")
 
 grav_nonfurness <- list(
   bf = fref_c_nf,
@@ -244,7 +244,7 @@ grav_nonfurness <- list(
   itors=NULL,
   par = fkl_nf
 )
-qsave(grav_nonfurness, file = "output/grav_nonfurness.qs")
+qs_save(grav_nonfurness, file = "output/grav_nonfurness.qs2")
 
 # fluxg <- emp_flux(s1, fref)$s |>
 #   as_tibble() |>

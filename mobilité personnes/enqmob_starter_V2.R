@@ -313,4 +313,4 @@ deploc <- deploc |>
          n_trajinboucle = n()) |> 
   ungroup()
 
-qs::qsave(deploc, here::here("v2/data/depl
+qs2::qs_save(deploc, here::here("v2/data/depl

@@ -126,25 +126,35 @@ km_iris <- bd_read("km_iris")
     scale_x_continuous("Niveau de vie moyen de l'IRIS", labels = scales::label_number(big.mark = " "), limits = c(15000, 35000)) + 
     scale_y_continuous("km parcourus pour le motif professionel (moyenne de l'IRIS)", labels = scales::label_number(big.mark = " ")) +
     geom_smooth(col="lightblue", fill = "lightblue1", aes(weight = f_i)) +
-    theme_ofce(base_size = 10, legend.position = "bottom") )+
+    theme_ofce(
+      legend.text = element_text(margin=margin(t=2)),
+      base_size = 10, 
+      legend.position = "bottom", 
+      legend.direction = "horizontal") )+
   theme(plot.margin = margin())
 
 top_dens <- ggplot(km_iris)+
   geom_density(aes(x=snv, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
-  theme_ofce_void()+
+  theme_ofce_void(
+    legend.text = element_text(margin=margin(t=4))
+  )+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 right_dens <- ggplot(km_iris)+
   geom_density(aes(x=km_pa, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
   coord_flip()+
-  theme_ofce_void()+
+  theme_ofce_void(
+    legend.text = element_text(margin=margin(t=4)))+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 
 distrev <- patchwork::wrap_plots(
   top_dens, patchwork::plot_spacer(), base,  right_dens,
-  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) &
-  theme(panel.spacing = unit(0, "pt"), 
+  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) +
+  theme(panel.spacing = unit(0, "pt"),
+        legend.direction = "horizontal",
         legend.key.height = unit(6, "pt"),
         legend.key.width = unit(12, 'pt'),
         legend.key.spacing = unit(2, 'pt'))
@@ -171,24 +181,29 @@ km <- km |> left_join(prix, by=c("IRIS"))
     scale_y_continuous("km parcourus pour le motif professionel", labels = scales::label_number(big.mark = " ")) +
     geom_smooth(col="lightblue", fill = "lightblue1", aes(weight = f_i)) +
     theme_ofce(base_size = 10, legend.position = "bottom") )+
-  theme(plot.margin = margin())
+  theme(
+    legend.direction = "horizontal",
+    plot.margin = margin())
 
 top_dens <- ggplot(km)+
   geom_density(aes(x=ind_snv, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
   theme_ofce_void()+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 right_dens <- ggplot(km)+
   geom_density(aes(x=km_pa, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
   coord_flip()+
+  xlab(NULL)+ylab(NULL)+
   theme_ofce_void()+
   theme(plot.margin = margin())
 
 distrev_c200 <- patchwork::wrap_plots(
   top_dens, patchwork::plot_spacer(), base,  right_dens,
-  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) &
+  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) +
   theme(panel.spacing = unit(0, "pt"), 
+        legend.direction = "horizontal",
         legend.key.height = unit(6, "pt"),
         legend.key.width = unit(12, 'pt'),
         legend.key.spacing = unit(2, 'pt'))
@@ -212,27 +227,31 @@ bd_write(distrev_c200)
               alpha=0.95, shape = 21, color="transparent", stroke=0.1) +
    guides(size=guide_legend(title = "Actifs/ha", override.aes = list(color="grey25"))) + 
    scale_x_continuous("Densité (actifs/ha)", labels = scales::label_number(big.mark = " ")) + 
-   scale_y_continuous("tonnes de CO~2~ par an par actif motif professionnel", labels = scales::label_number(big.mark = " ")) +
+   scale_y_continuous("tonnes de CO2 par an par actif motif professionnel", labels = scales::label_number(big.mark = " ")) +
    geom_smooth(col="gold3", fill = "gold", aes(weight = f_i), alpha=0.1) +
    theme_ofce(base_size = 10, legend.position = "bottom" )+
    theme(plot.margin = margin(),
-         axis.title.y = ggtext::element_markdown()))
+         legend.direction = "horizontal",
+         legend.text = element_text(margin = margin(t=2)),
+         axis.title.y = munch::element_md()))
 
 top_dens <- ggplot(km_iris)+
   geom_density(aes(x=dens, y=after_stat(density), weight=f_i), 
                color = "black", fill="gold", alpha=0.25, linewidth=0.2)+
   theme_ofce_void()+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 right_dens <- ggplot(km_iris)+
   geom_density(aes(x=co2_i/f_i, y=after_stat(density), weight=f_i), 
                color = "black", fill="gold", alpha=0.25, linewidth=0.2)+
   coord_flip()+
   theme_ofce_void()+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 
 co2dens <- patchwork::wrap_plots(
   top_dens, patchwork::plot_spacer(), base,  right_dens,
-  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) &
+  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) +
   theme(panel.spacing = unit(0, "pt"), 
         legend.key.height = unit(6, "pt"),
         legend.key.width = unit(12, 'pt'),
@@ -276,24 +295,30 @@ km_iris_dpop <- km_iris |>
     scale_x_continuous("Evolution annuelle 2013-2020 de la population",
                        labels = scales::label_percent(.1), limits = c(-0.05, 0.05)) + 
     scale_y_continuous("km parcourus pour le motif professionel (moyenne de l'IRIS)", labels = scales::label_number(big.mark = " ")) +
-    theme_ofce(base_size = 10, legend.position = "bottom") )+
+    theme_ofce(
+      base_size = 10,
+      legend.direction = "horizontal", 
+      legend.text = element_text(margin = margin(t=2)),
+      legend.position = "bottom") )+
   theme(plot.margin = margin())
 
 top_dens <- ggplot(km_iris)+
   geom_density(aes(x=snv, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
   theme_ofce_void()+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 right_dens <- ggplot(km_iris)+
   geom_density(aes(x=km_pa, y=after_stat(density), weight=f_i), 
                color = "black", fill="pink", alpha=0.25, linewidth=0.2)+
   coord_flip()+
   theme_ofce_void()+
+  xlab(NULL)+ylab(NULL)+
   theme(plot.margin = margin())
 
 dpopco2 <- patchwork::wrap_plots(
   top_dens, patchwork::plot_spacer(), base,  right_dens,
-  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) &
+  ncol=2, nrow=2, widths = c(1, 0.1), heights = c(0.1, 1)) +
   theme(panel.spacing = unit(0, "pt"), 
         legend.key.height = unit(6, "pt"),
         legend.key.width = unit(12, 'pt'),

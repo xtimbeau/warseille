@@ -1,4 +1,4 @@
-library(qs)
+library(qs2)
 library(data.table)
 library(sf)
 library(glue)
@@ -19,9 +19,9 @@ conflict_prefer_all('dplyr', quiet = TRUE)
 source("mglobals.r") # executer 1. zones avant
 
 # on prend les IRIS 2022
-iris <- qread(iris_file)
+iris <- qs_read(iris_file)
 
-c200 <- qread(c200_file) # version 2017
+c200 <- qs_read(c200_file) # version 2017
 
 # com_ze <- iris[zone_emploi, ] |>
 #   rename(COM=DEPCOM) |> 
@@ -43,7 +43,7 @@ setDT(mobpro)
 mobpro <- mobpro[between(as.numeric(AGEREVQ),18,64),]
 mobpro <- mobpro[,COMMUNE :=fifelse(ARM=="ZZZZZ", COMMUNE, ARM)]
 
-scot <- qs::qread(communes_ref_file) |>
+scot <- qs2::qs_read(communes_ref_file) |>
   filter(ar) |> 
   filter(SIREN_EPCI %in% epci.metropole) |> 
   pull(INSEE_COM) |> sort()
@@ -64,7 +64,7 @@ mobilites[, TRANS := factor(TRANS) |>
               "none" = "1","walk" = "2", "bike" = "3", 
               "car" = c("4", "5"), "transit" = "6")]
 
-communes <- qs::qread(communes_ar_file) |> 
+communes <- qs2::qs_read(communes_ar_file) |> 
   filter(ar)
 
 coms <- communes |>
@@ -116,14 +116,14 @@ mobilites95 <- mobilites |>
   mutate(mobpro95 = (COMMUNE %in% scot) & (DCLT %in% dclt95), 
          mobpro95e = mobpro95 | ((COMMUNE %in% setdiff(dclt95,scot)) & (DCLT %in% scot)) )
 
-qs::qsave(mobilites95, mobpro_file)
-qs::qsave(communes, communes_mb99_file)  
+qs2::qs_save(mobilites95, mobpro_file)
+qs2::qs_save(communes, communes_mb99_file)  
 
 emplois_by_DCLT <- mobilites95[DCLT %in% dclt95,
                                .(emp = sum(NB), emp_scot = sum(NB[COMMUNE%chin%scot])),
                                by = c("DCLT", "NA5")]
 
-c200ze <- qread(c200_file) |> 
+c200ze <- qs_read(c200_file) |> 
   filter(com22 %in% dclt95)
 
 # ---- Récupération des surfaces de FF2022 par code NAF ----
@@ -172,7 +172,7 @@ pubsuf <-  st_rasterize(rfp_r, template = r200, options = c("MERGE_ALG=ADD")) |>
   st_as_sf(crs=3035)
 
 # on rajoute les idcom/iris
-iris <- qread(iris_file) |> 
+iris <- qs_read(iris_file) |> 
   filter(DEPCOM %in% unique(c200ze$com22)) |> 
   mutate(id = 1:n())
 
@@ -181,7 +181,7 @@ coms <- c200ze |>
   distinct(com22, dep) |> 
   rename(idcom=com22, DEP=dep) 
 
-# empze <- qs::qread(emp_pred_file) |> 
+# empze <- qs2::qs_read(emp_pred_file) |> 
 #   rename(emp = emp_pred,
 #          emp_resident = emp_pred_scot) |> 
 #   mutate(geometry = r3035::idINS2square(idINS)) |> 
@@ -350,17 +350,17 @@ emplois_by_DCLT_c <- emplois_by_DCLT |>
   ungroup()
 
 surf2emp <- lm(log(emp)~log(tsfull)*NA5, data = emplois_by_DCLT_c)
-gsurf2emp <- ggplot(emplois_by_DCLT_c)+
+gsurf2emp <- ggplot(emplois_by_DCLT_c) +
+  ofce::theme_ofce() +
   aes(x=tsfull, y=emp, col=NA5) +
   geom_point(alpha=.5)+
   facet_wrap(vars(NA5))+
   scale_x_log10("surface professionnelle", labels=ofce::f2si2)+ scale_y_log10("emploi (MOBPRO)") + 
   geom_abline(slope=1, col="orange")+
-  geom_smooth(method = "lm", show.legend = FALSE) +
-  ofce::theme_ofce()
-source("secrets/azure.R")
-bd_write(gsurf2emp)
-bd_write(emplois_by_DCLT_c)
+  geom_smooth(method = "lm", show.legend = FALSE) 
+# source("secrets/azure.R")
+ofce::bd_write(gsurf2emp)
+ofce::bd_write(emplois_by_DCLT_c)
 # emplois_by_DCLT_c |> 
 #   mutate(se = emp/ts) |> 
 #   group_by(NA5) |> 
@@ -388,7 +388,7 @@ emp_pred.tib <- emp_pred.tib |>
     emp_pred = sum(emp_pred, na.rm=TRUE),
     emp_pred_scot = sum(emp_pred_scot, na.rm=TRUE))
 
-qs::qsave(emp_pred.tib, emp_pred_file)
+qs2::qs_save(emp_pred.tib, emp_pred_file)
 
 gc()
 # on génére ensuite les paires d'idINS pertinentes (ie associées à un flux mobpro)

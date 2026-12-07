@@ -1,5 +1,5 @@
 tic()
-c200ze <- qs::qread(c200ze_file) |> 
+c200ze <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |>
   select(idINS, ind, com, scot) |> 
   left_join(communes, join_by(com)) |> 

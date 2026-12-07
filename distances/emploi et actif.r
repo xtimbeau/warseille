@@ -37,7 +37,7 @@ les_mobiles <- les_mobiles |>
       (In_visible + In_invisible)/
       (Out_visible + Out_invisible + In_visible + In_invisible))
 
-c200 <- qs::qread(c200ze_file)
+c200 <- qs2::qs_read(c200ze_file)
 # on récupère les emplois atteints au moins une fois
 # peut être plus d'une fois ?
 distance <- arrow::read_parquet(
@@ -51,7 +51,7 @@ idINS <- arrow::read_parquet(
   idINS_emp_file, 
   col_select = c("id", "fromidINS", "toidINS", "emp", "COMMUNE", "DCLT"))
 setDT(idINS)
-c200ze <- qs::qread(c200ze_file) 
+c200ze <- qs2::qs_read(c200ze_file) 
 setDT(c200ze)
 
 idINS <- merge(idINS, c200ze[ind>0,.(fromidINS =idINS, ind)], by="fromidINS", all.x=TRUE)

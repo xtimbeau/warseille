@@ -27,7 +27,7 @@ load("baselayer.rda")
 
 resol <- 200
 
-c200ze <- qs::qread("{c200ze_file}" |> glue()) |> 
+c200ze <- qs2::qs_read("{c200ze_file}" |> glue()) |> 
   filter(pze)
 
 load(empetact_file)

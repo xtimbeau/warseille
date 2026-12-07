@@ -40,8 +40,8 @@ data <- map( modes, ~ arrow::open_dataset("/space_mounts/data/marseille/distance
 
 conflict_prefer("filter", "dplyr")
 conflict_prefer("select", "dplyr")
-c200ze <- qs::qread(c200ze_file)
-com21 <- qs::qread(com2021_file)
+c200ze <- qs2::qs_read(c200ze_file)
+com21 <- qs2::qs_read(com2021_file)
 setDT(c200ze)
 times <- seq(1, 120, 1)
 times <- set_names(times, str_c("t", times))
@@ -113,7 +113,7 @@ mode_l <- bind_rows(mode_l, tout) |> ungroup() |>
       c("car", "transit", "bike", "walk"), 
       c("Voiture", "Transport en commun", "Vélo", "Marche à pied")))
 
-qs::qsave(mode_l, "output/model_l_car.sqs")
+qs2::qs_save(mode_l, "output/model_l_car.qs2")
 library(scales)
 access_par_com_bike <- ggplot(mode_l) +
   geom_line(aes(x=temps, y=emp, group=com22), col="gray80", linewidth=0.2) +

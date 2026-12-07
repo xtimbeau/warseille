@@ -1,5 +1,5 @@
 setwd("~/warseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -80,7 +80,7 @@ compute_scn <- function(data) {
   return(list(dd = ddensite, c200 = c200))
 }
 co2km <- 218/1e+6
-communes <- qs::qread(communes_ref_file) |> 
+communes <- qs2::qs_read(communes_ref_file) |> 
   st_drop_geometry() |> 
   select(com = INSEE_COM, densite = LIBDENS7) |> 
   mutate(
@@ -88,7 +88,7 @@ communes <- qs::qread(communes_ref_file) |>
       str_detect(com, "^132"),
       "Grands centres urbains - Marseille",
       densite))
-c200ze <- qs::qread(c200ze_file) |> 
+c200ze <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |>
   select(idINS, ind, com, scot) |> 
   left_join(communes, join_by(com)) |> 
@@ -113,7 +113,7 @@ if(!dir.exists("/tmp/joined")) {
   }
   unlink("/tmp/joined", recursive = TRUE)
   tic()
-  c200ze <- qs::qread(c200ze_file) |> 
+  c200ze <- qs2::qs_read(c200ze_file) |> 
     st_drop_geometry() |>
     select(idINS, ind, com, scot) |> 
     left_join(communes, join_by(com)) |> 
@@ -149,7 +149,7 @@ if(!dir.exists("/tmp/joined")) {
   
   tbl(con, tbl) |>
     mutate(d = round(distance/1000,1)) |>
-    filter(d<=60, d >  0) |> 
+    filter(d<=80, d >  0) |> 
     left_join(transitage, join_by(fromidINS, toidINS)) |> 
     duckdb2parquet("/tmp/joined", by = "COMMUNE")
   toc()
@@ -176,7 +176,7 @@ pm.transit <- meaps.joined |>
 
 pm.velo <- meaps.joined |>
   mutate(d = round(distance/1000,1)) |>
-  filter(d<=60, d > 0) |>
+  filter(d<=80, d > 0) |>
   mutate(dbike = 1*bike*if_else(d < 10, 1, if_else(d < 2*10, -(d-2*10)/10, 0))) |>
   mutate(dbike = if_else(dbike < car, dbike, car)) |> 
   mutate(car = car - dbike,

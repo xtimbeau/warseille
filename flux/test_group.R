@@ -1,5 +1,5 @@
 setwd("~/warseille")
-library(qs, quietly = TRUE)
+library(qs2, quietly = TRUE)
 library(conflicted, quietly = TRUE)
 library(rmeaps)
 library(arrow)
@@ -37,7 +37,7 @@ DBI::dbExecute(con, 'SET preserve_insertion_order=false')
 # ---- Definition des zones ----
 source("mglobals.r")
 
-communes <- qs::qread(communes_ref_file) |> 
+communes <- qs2::qs_read(communes_ref_file) |> 
   st_drop_geometry() |> 
   select(com = INSEE_COM, densite = LIBDENS7) |> 
   mutate(
@@ -46,7 +46,7 @@ communes <- qs::qread(communes_ref_file) |>
       "Grands centres urbains - Marseille",
       densite))
 
-c200ze <- qs::qread(c200ze_file) |> 
+c200ze <- qs2::qs_read(c200ze_file) |> 
   st_drop_geometry() |>
   select(idINS, ind, com, scot) |> 
   left_join(communes, join_by(com)) |> 

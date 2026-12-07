@@ -21,8 +21,8 @@ opts_chunk$set(
 source("mglobals.r")
 conflict_prefer_all("dplyr", quiet=TRUE)
 future::plan("multisession", workers = 8)
-stat_bouc <- qs::qread(here::here("mod/data/stat_bouc.qs"))
-deploc_individu <- qs::qread(deploc_individu_file)
+stat_bouc <- qs2::qs_read(here::here("mod/data/stat_bouc.qs2"))
+deploc_individu <- qs2::qs_read(deploc_individu_file)
 source(here("mod/f.deploc_stat.r"))
 source(here("secrets/azure.R"))
 

@@ -96,7 +96,7 @@ test5 <- distances.car |>
 
 # check -------------------
 if(check) {
-  com_ar <- qs::qread(communes_ar_file)
+  com_ar <- qs2::qs_read(communes_ar_file)
   library(tmap)
   COMs |> 
     group_by(COMMUNE) |> 
