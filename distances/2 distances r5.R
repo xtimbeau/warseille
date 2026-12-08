@@ -59,11 +59,11 @@ destinations <- idINSes |>
 future::plan("multisession", workers=4)
 
 # Recodage des route_id en entiers uniques (non exporté par le package)
-unlink("~/accessibility/data/localr5_lines/")
+unlink("~/warseille/data/localr5_lines/")
 
-route_map <- accessibility:::gtfs_recode_routes(
+route_map <- accessibility::gtfs_recode_routes(
   src = "~/files/localr5/",
-  dest = "~/accessibility/data/localr5_lines/",
+  dest = "~/warseille/data/localr5_lines/",
   overwrite = TRUE)
 
 message(str_c("Nombre de carreaux sur la zone",
@@ -72,13 +72,13 @@ message(str_c("Nombre de carreaux sur la zone",
               sep = "\n") |> glue())
 
 # Choix du jour du transit
-jour_du_transit <- plage('~/accessibility/data/localr5_lines/') |> choisir_jour_transit()
+jour_du_transit <- plage('~/warseille/data/localr5_lines/') |> choisir_jour_transit()
 message(
   "jour retenu: \n{lubridate::wday(jour_du_transit, label = TRUE, abbr = FALSE)} {jour_du_transit}" |> 
     glue())
 
 r5_transit <- routing_setup_r5(
-  path = '~/accessibility/data/localr5_lines/', 
+  path = '~/warseille/data/localr5_lines/', 
   date=jour_du_transit,
   n_threads = 4,
   extended = TRUE)
@@ -103,39 +103,40 @@ transit <- ttm_idINS(iso_transit_dt) |>
   dplyr::select(fromidINS, toidINS, travel_time, access_time, egress_time, n_rides, lines, COMMUNE, DCLT)
 rm(iso_transit_dt)
 gc()
-unlink("{mdir}/distances/src/transit" |> glue(), recursive=TRUE, force=TRUE)
-dir.create("{mdir}/distances/src/transit" |> glue())
+unlink("{mdir}/distances/src/transit_lines" |> glue(), recursive=TRUE, force=TRUE)
+dir.create("{mdir}/distances/src/transit_lines" |> glue())
 coms <- unique(transit$COMMUNE)
 walk(coms, ~{
   data <- transit |> filter(COMMUNE==.x)
-  dir.create("{mdir}/distances/src/transit/{.x}" |> glue())
+  dir.create("{mdir}/distances/src/transit_lines/{.x}" |> glue())
   arrow::write_parquet(
     data, 
-    "{mdir}/distances/src/transit/{.x}/transit.parquet" |> glue())
+    "{mdir}/distances/src/transit_lines/{.x}/transit.parquet" |> glue())
 }, .progress=TRUE)
 
-## transit 95 --------------
+## transit 05 --------------
 future::plan("multisession", workers=4)
 
-r5_transit5 <- routing_setup_r5(
-  path = '~/accessibility/data/localr5_lines/', 
+r5_transit05 <- routing_setup_r5(
+  path = '~/warseille/data/localr5_lines/', 
   date=jour_du_transit,
   percentiles = .05,
   time_window = 60L,
   montecarlo = 1L, 
-  n_threads = 16L,
+  n_threads = 4L,
   extended = TRUE)
 
 iso_transit_dt <- iso_accessibilite(quoi = destinations, 
                                     ou = origines, 
                                     resolution = 200,
                                     tmax = 120, 
-                                    chunk = 1e+5,
+                                    chunk = 1e+6,
                                     pdt = 1,
-                                    dir = "transit95", 
-                                    routing = r5_transit95,
+                                    dir = "transit05", 
+                                    routing = r5_transit05,
                                     ttm_out = TRUE,
-                                    future=TRUE)
+                                    future=TRUE, 
+                                    schedule = 4L)
 
 transit <- ttm_idINS(iso_transit_dt) |>
   mutate(fromidINS = r3035::contract_idINS(fromidINS), 

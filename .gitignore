@@ -39,9 +39,12 @@ resultat/_book
 
 transit
 transit5
+transit05
 *.log
 
 resultat/*_files
 resultat/figure
 meaps.joined
 .tmp
+
+data/
