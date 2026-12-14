@@ -28,7 +28,7 @@ dir.create(output_rep, showWarnings = FALSE)
 dir.create(mod_rep, showWarnings = FALSE)
 
 # distances, probas et tutti quanti
-r5files_rep <- "{mdir}/distances/router" |> glue()
+# r5files_rep <- "{mdir}/distances/router" |> glue()
 r5_output <- set_names(
   c("bike.parquet", "cardgr.parquet", "transit.parquet", "walk.parquet"),
   c("bike",         "car",          "transit",         "walk"))
