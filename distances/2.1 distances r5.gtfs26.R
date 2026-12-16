@@ -246,16 +246,19 @@ if(run) {
 
 transit <- ttm_fromfile("transit_clines_26", contract = TRUE) |> 
   _[, c("npea", "npep", "from_id", "to_id"):= NULL] |> 
-  merge(idINSes |> dplyr::select(fromidINS = idINS, COMMUNE = com), by = "fromidINS") |> 
-  merge(idINSes |> dplyr::select(toidINS = idINS, DCLT = com), by = "toidINS") 
+  merge(idINSes |> dplyr::select(fromidINS = idINS, COMMUNE = com), by = "fromidINS") 
 
 unlink("{mdir}/distances/src/transit_clines_26" |> glue(), recursive=TRUE, force=TRUE)
 dir.create("{mdir}/distances/src/transit_clines_26" |> glue())
 coms <- unique(transit$COMMUNE)
 walk(coms, ~{
-  data <- transit |> dplyr::filter(COMMUNE==.x)
+  data <- transit |> 
+    dplyr::filter(COMMUNE==.x) |> 
+    merge(idINSes |> dplyr::select(toidINS = idINS, DCLT = com), by = "toidINS") 
+  
   dir.create("{mdir}/distances/src/transit_clines_26/{.x}" |> glue())
   arrow::write_parquet(
     data, 
     "{mdir}/distances/src/transit_clines_26/{.x}/transit.parquet" |> glue())
+  gc()
 }, .progress=TRUE)
