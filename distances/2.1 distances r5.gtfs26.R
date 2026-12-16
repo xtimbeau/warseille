@@ -137,7 +137,7 @@ if(run) {
                 sep = "\n") |> glue())
   
   # Choix du jour du transit
-  jour_du_transit <- plage('~/warseille/data/mamp_lines/') |> choisir_jour_max_trips()
+  jour_du_transit <- '~/warseille/data/mamp_lines/' |> choisir_jour_max_trips()
   message(
     "jour retenu: \n{lubridate::wday(jour_du_transit, label = TRUE, abbr = FALSE)} {jour_du_transit}" |> 
       glue())
