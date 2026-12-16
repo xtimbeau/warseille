@@ -107,7 +107,7 @@ gtfs <- read_gtfs("~/files/mamp_gtfs/mamp_gtfs.zip")
 
 route_map <- accessibility::gtfs_recode_routes(
   src = "~/files/mamp_gtfs",
-  dest = "~/files/mamp_gtfs/recode/",
+  dest = "~/files/mamp_gtfs_recode/",
   overwrite = TRUE) |> 
   as_tibble()
 
