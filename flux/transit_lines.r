@@ -4,6 +4,7 @@ library(tidyverse)
 library(conflicted, quietly = TRUE)
 library(sf)
 library(tidytransit)
+library(accessibility)
 
 conflict_prefer("filter", "dplyr", quiet=TRUE)
 conflict_prefer("select", "dplyr", quiet=TRUE)
@@ -107,7 +108,7 @@ gtfs <- read_gtfs("~/files/mamp_gtfs/mamp_gtfs.zip")
 
 route_map <- accessibility::gtfs_recode_routes(
   src = "~/files/mamp_gtfs",
-  dest = "~/files/mamp_gtfs_recode/",
+  dest = "~/warseille/data/mamp_lines/",
   overwrite = TRUE) |> 
   as_tibble()
 
@@ -185,12 +186,21 @@ od_station <- station_proche_od("fromidINS") |>
              by = c("fromidINS", "toidINS"), suffix = c("_from", "_to")) |>
   collect()
 
-station_to_station <- od_station |> 
+station_to_station <- od_station |>
   distinct(station_sidINS_from, station_sidINS_to) |> 
-  transmute(station_sidINS_from = r3035::expand_idINS(station_sidINS_from) |> r3035::idINS2coord(),
-            station_sidINS_to = r3035::expand_idINS(station_sidINS_to) |> r3035::idINS2coord())
+  rename(
+    fromidINS = station_sidINS_from,
+    toidINS = station_sidINS_to
+  )
 
-options(java.parameters = '-Xmx20G')
-library(r5r)
+jour_du_transit <- '~/warseille/data/mamp_lines/' |> choisir_jour_max_trips()
+r5_transit <- routing_setup_r5(
+  path = '~/warseille/data/mamp_lines/', 
+  date=jour_du_transit,
+  n_threads = 4,
+  extended = TRUE)
 
-r5r::detailed_itineraries()
+iter <- iso_itineraries(
+  station_to_station,
+  r5_transit,
+  dir = "test")
