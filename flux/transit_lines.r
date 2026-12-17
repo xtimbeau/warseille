@@ -171,7 +171,7 @@ station_proche_od <- function(cote) {
         power((station_sidINS % 100000) - (idINS % 100000), 2))")
     ) |>
     slice_min(dist_station, n = 1, with_ties = FALSE, by = c(idINS, line))
-
+  
   lignes_long |>
     mutate(idINS = .data[[cote]]) |>
     left_join(station_proche, by = c("idINS", "line")) |>
@@ -199,8 +199,9 @@ r5_transit <- routing_setup_r5(
   date=jour_du_transit,
   n_threads = 4,
   extended = TRUE)
-
+plan("multisession", workers = 4)
 iter <- iso_itineraries(
   station_to_station,
   r5_transit,
-  dir = "test")
+  dir = "iter", 
+  future = TRUE)
