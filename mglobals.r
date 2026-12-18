@@ -105,27 +105,63 @@ seuil_distance_proba <- 35000
 progressr::handlers(global=TRUE)
 progressr::handlers("cli")
 
-duckdb2parquet <- function(data, output, by = NULL, overwrite = TRUE, options=NULL) {
+duckdb2parquet <- function(data, output, by = NULL, overwrite = TRUE, options = list()) {
   con <- dbplyr::remote_con(data)
-  sql <- dbplyr::sql_render(data, con = con)
-  if (is.null(options)) {
-    options <- list()
+  query <- dbplyr::sql_render(data, con = con)
+  
+  fmt <- function(x) {
+    if (is.logical(x)) toupper(x)
+    else if (is.numeric(x)) as.character(x)
+    else DBI::dbQuoteString(con, x)
   }
+  
+  options <- c(list(FORMAT = "parquet"), options)
+  names(options) <- toupper(names(options))
+  vals <- vapply(options, \(x) as.character(fmt(x)), character(1))
+  # FORMAT is a keyword, not a string
+  vals["FORMAT"] <- "PARQUET"
+  opts <- paste(names(vals), vals)
+  
   if (!is.null(by)) {
-    options <- c(list("PARTITION_BY" = str_c("(",str_c(by, collapse = ", "), ")")), options)
+    cols <- paste(DBI::dbQuoteIdentifier(con, by), collapse = ", ")
+    opts <- c(opts, sprintf("PARTITION_BY (%s)", cols))
+    if (overwrite) opts <- c(opts, "OVERWRITE_OR_IGNORE true")
   }
   
-  options <- lapply(options, toupper)
-  options <- setNames(options, toupper(names(options)))
-  options$FORMAT = 'PARQUET'
-  
-  parquet_options <- paste(paste0(names(options), " ", options), collapse = ", ")
-  if(overwrite)
-    parquet_options <- stringr::str_c(parquet_options, ", OVERWRITE")
-  sql <- sprintf("COPY (%s) TO '%s' (%s)", sql, output, parquet_options)
-  DBI::dbExecute(con, sql)
+  sql <- sprintf("COPY (%s) TO %s (%s)",
+                 query, DBI::dbQuoteString(con, output), paste(opts, collapse = ", "))
+  invisible(DBI::dbExecute(con, sql))
 }
 
+duckdb_open <- function(parquet,
+                        con = NULL,
+                        table = NULL,
+                        cols = "*",
+                        where = NULL,
+                        hive = TRUE,
+                        union_by_name = FALSE) {
+  if (is.null(con)) {
+    con <- DBI::dbConnect(duckdb::duckdb())
+    # the connection is only valid while the returned tbl is alive
+  }
+  if (dir.exists(parquet)) parquet <- file.path(parquet, "**", "*.parquet")
+  parquet <- gsub("'", "''", parquet, fixed = TRUE)
+  src <- glue::glue(
+    "read_parquet('{parquet}', hive_partitioning = {tolower(hive)},
+                  union_by_name = {tolower(union_by_name)})"
+  )
+  where <- if (is.null(where)) "" else paste("WHERE", where)
+  query <- glue::glue("SELECT {cols} FROM {src} {where}")
+  
+  if (is.null(table)) {
+    # no view: the query is inlined, nothing to name or drop
+    return(dplyr::tbl(con, dplyr::sql(query)))
+  }
+  DBI::dbExecute(con, glue::glue(
+    "CREATE OR REPLACE VIEW {DBI::dbQuoteIdentifier(con, table)} AS {query}"
+  ))
+  dplyr::tbl(con, table)
+}
 unique_table_name <- function(con = DBI::dbConnect(duckdb::duckdb())) {
   tables <- duckdb::duckdb_list_arrow(con)
   max <- tables |> 

@@ -121,7 +121,7 @@ walk(coms, ~{
 
 if(run) {
   ## transit 05 --------------
-  future::plan("multisession", workers=2)
+  future::plan("multisession", workers=1)
   
   # Recodage des route_id en entiers uniques (non exporté par le package)
   unlink("~/warseille/data/mamp_lines/")
